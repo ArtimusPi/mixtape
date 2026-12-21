@@ -102,7 +102,7 @@ footer{background:var(--bg3);color:var(--soft);font-size:14px}
 
 <header class="band">
   <div class="wrap">
-    <span class="tag">made for you</span>
+    <span class="tag" id="hi">made for you</span>
     <h1>A mixtape of what I listen to</h1>
     <p class="lede">Two sides, about an hour of music. Tap a song to read why it's on here and play it in Apple Music. Then tell me if you <b>love it</b> or it's <b>not for you</b>. I'll see your answers.</p>
   </div>
@@ -247,6 +247,8 @@ else code=store.get("mt-code",null);
 if(!code)document.body.classList.add("viewonly");
 else fetch(SB_BASE+"/rpc/is_valid_invite",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({c:code})})
   .then(r=>r.ok?r.json():null).then(ok=>{if(ok===false)document.body.classList.add("viewonly")}).catch(()=>{});
+if(code)fetch(SB_BASE+"/rpc/invite_greeting",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({c:code})})
+  .then(r=>r.ok?r.json():null).then(n=>{if(typeof n==="string"&&n.trim()){const t=n.trim();document.getElementById("hi").textContent="hey "+t+", made this for you";document.title="A mixtape for "+t}}).catch(()=>{});
 
 async function send(row){
   const r=await fetch(SB_URL,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({session_id:sid,invite_code:code,...row})});
