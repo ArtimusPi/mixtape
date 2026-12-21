@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A mixtape for you</title>
 <meta name="description" content="A two-sided mixtape. Tap a song to hear it in Apple Music, then say if you love it or not.">
+<meta name="theme-color" content="#3d0b1a">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='10' width='60' height='44' rx='8' fill='%23f6c9d3'/%3E%3Crect x='8' y='15' width='48' height='14' rx='3' fill='%23c0123d'/%3E%3Ccircle cx='21' cy='40' r='7' fill='%233d0b1a'/%3E%3Ccircle cx='43' cy='40' r='7' fill='%233d0b1a'/%3E%3C/svg%3E">
+<meta property="og:title" content="A mixtape for you">
+<meta property="og:description" content="Two sides of what I listen to. Tap a song, play it, tell me what you think.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://artimuspi.github.io/mixtape/">
+<meta property="og:image" content="https://artimuspi.github.io/mixtape/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
@@ -83,6 +93,9 @@ summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:fl
 details ul{margin:6px 0 4px;padding-left:1.2em;color:var(--soft)}
 details li a{color:var(--ink)}
 footer{background:var(--bg3);color:var(--soft);font-size:14px}
+#lock{display:none;font-weight:600;margin-top:16px}
+.viewonly .v,.viewonly .why,.viewonly .saved,.viewonly #about,.viewonly .mark,.viewonly #tally{display:none!important}
+.viewonly #lock{display:block}
 </style>
 </head>
 <body>
@@ -144,7 +157,8 @@ footer{background:var(--bg3);color:var(--soft);font-size:14px}
   <section class="band pink" id="you">
     <div class="wrap">
       <h2>Now your turn</h2>
-      <p class="lede">So far you've loved <span id="nlove">none</span> and passed on <span id="nnope">none</span>. Tell me what you're into and I'll make you the next tape.</p>
+      <p class="lede" id="tally">So far you've loved <span id="nlove">none</span> and passed on <span id="nnope">none</span>. Tell me what you're into and I'll make you the next tape.</p>
+      <p id="lock">This tape was made for someone in particular, so only their link can send answers back. You can still listen to everything.</p>
       <form id="about">
         <label for="artists">A few artists or songs you love</label>
         <textarea id="artists" maxlength="1000" placeholder="Anything goes"></textarea>
@@ -169,7 +183,8 @@ footer{background:var(--bg3);color:var(--soft);font-size:14px}
 
 <script>
 {
-const SB_URL="https://anqieqcxptmgjwgvlwvb.supabase.co/rest/v1/reactions";
+const SB_BASE="https://anqieqcxptmgjwgvlwvb.supabase.co/rest/v1";
+const SB_URL=SB_BASE+"/reactions";
 const SB_KEY="sb_publishable_pvNaolYFYzRB1afwrooBSA_WOgoy8Gu";
 
 const A=[
@@ -224,8 +239,17 @@ if(!sid){sid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(
 const votes=store.get("mt-votes",{});
 const notes=store.get("mt-notes",{});
 
+// Her private code arrives in the link (#k=...). Keep it on this device and take it out of the address bar.
+let code=null;
+const hm=location.hash.match(/k=([0-9a-f]{20,64})/);
+if(hm){code=hm[1];store.set("mt-code",code);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+else code=store.get("mt-code",null);
+if(!code)document.body.classList.add("viewonly");
+else fetch(SB_BASE+"/rpc/is_valid_invite",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({c:code})})
+  .then(r=>r.ok?r.json():null).then(ok=>{if(ok===false)document.body.classList.add("viewonly")}).catch(()=>{});
+
 async function send(row){
-  const r=await fetch(SB_URL,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({session_id:sid,...row})});
+  const r=await fetch(SB_URL,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({session_id:sid,invite_code:code,...row})});
   if(!r.ok)throw new Error(r.status);
 }
 
