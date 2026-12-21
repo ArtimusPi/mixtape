@@ -240,6 +240,8 @@ const votes=store.get("mt-votes",{});
 const notes=store.get("mt-notes",{});
 
 // Her private code arrives in the link (#k=...). Keep it on this device and take it out of the address bar.
+// #reset forgets any saved code and taps on this device only. Nothing in the database changes.
+if(location.hash==="#reset"){["mt-code","mt-votes","mt-notes","mt-sid"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{history.replaceState(null,"",location.pathname+location.search)}catch(e){};location.reload()}
 let code=null;
 const hm=location.hash.match(/k=([0-9a-f]{20,64})/);
 if(hm){code=hm[1];store.set("mt-code",code);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
