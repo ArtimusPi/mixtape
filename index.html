@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A mixtape for you</title>
+<meta name="description" content="A two-sided mixtape. Tap a song to hear it in Apple Music, then say if you love it or not.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#3d0b1a;--bg2:#521529;--bg3:#2a0711;--ink:#fbeef1;--soft:#e7c3cc;--pink:#f6c9d3;--red:#c0123d;--acc:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+a{color:inherit}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(24px,5vw,56px) max(5vw,16px,env(safe-area-inset-left))}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2{font-weight:900;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,9vw,52px)}
+h2{font-size:clamp(28px,7vw,40px)}
+.marker{font-family:"Permanent Marker",cursive;font-weight:400}
+.tag{color:var(--acc);font-family:"Permanent Marker",cursive;font-size:20px;display:block;margin-bottom:8px}
+.lede{color:var(--soft);font-size:17px;margin:14px 0 0;max-width:34em}
+
+/* cassette */
+.deck{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(5vw,16px) 10px;border-bottom:1px solid #ffffff1a}
+.deck .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#tape{width:100%;max-width:420px;max-height:26vh;height:auto;display:block;margin:0 auto}
+.reel{transform-box:fill-box;transform-origin:center}
+.playing .reel{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.playing .reel{animation:none}html{scroll-behavior:auto}}
+.sides{display:flex;gap:8px;justify-content:center}
+.sides button{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:800;background:var(--bg2);color:var(--ink)}
+.sides button[aria-pressed=true]{background:var(--acc);color:var(--bg3)}
+
+/* tracks */
+.side h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.side h2 span{color:var(--acc);font-size:20px}
+.side p.sub{color:var(--soft);margin:8px 0 18px}
+ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.t{border-bottom:1px solid #ffffff17;counter-increment:t}
+.t>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px 0;min-height:60px;cursor:pointer}
+.t>button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.t>button::before{content:counter(t);font-family:"Permanent Marker",cursive;color:var(--acc);font-size:20px;text-align:center}
+.t b{display:block;font-weight:800;line-height:1.25}
+.t small{display:block;color:var(--soft);font-size:14px}
+.mark{font-size:13px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.mark.love{background:var(--acc);color:var(--bg3)}
+.mark.nope{background:#ffffff26;color:var(--soft)}
+.t.open>button{padding-bottom:6px}
+.more{display:none;padding:0 0 16px 3.2em}
+.t.open .more{display:block}
+.note{font-family:"Permanent Marker",cursive;font-size:19px;line-height:1.35;color:var(--pink);margin:2px 0 12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a,.acts button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:800;text-decoration:none;border:2px solid transparent}
+.play{background:var(--pink);color:var(--bg3)}
+.v{background:none;border-color:#ffffff40!important;color:var(--ink)}
+.v[aria-pressed=true].lv{background:var(--acc);border-color:var(--acc)!important;color:var(--bg3)}
+.v[aria-pressed=true].np{background:#ffffff33;border-color:#ffffff33!important}
+.why{margin-top:10px;display:flex;gap:8px}
+.why input{flex:1;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #ffffff40;background:var(--bg3);color:var(--ink);padding:8px 12px}
+.why button{min-height:44px;border-radius:10px;border:0;background:var(--bg2);color:var(--ink);font-weight:800;padding:0 14px}
+.saved{font-size:13px;color:var(--soft);min-height:1.4em;margin-top:6px}
+
+.alt{background:var(--bg2)}
+.pink{background:var(--pink);color:var(--bg3)}
+.pink .lede{color:#5a1a2c}
+form{display:grid;gap:12px;margin-top:18px}
+label{font-weight:800}
+textarea,.pink input{width:100%;font-size:16px;border-radius:12px;border:2px solid #3d0b1a33;background:#fff7f9;color:var(--bg3);padding:12px}
+textarea{min-height:96px;resize:vertical}
+.go{justify-self:start;background:var(--red);color:#fff;border:0;border-radius:999px;font-weight:800;padding:12px 24px;min-height:48px;font-size:17px}
+#aboutmsg{font-weight:600;min-height:1.5em}
+.tally{font-weight:800;color:var(--acc)}
+
+details{border-top:1px solid #ffffff1a;padding:12px 0}
+summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+details ul{margin:6px 0 4px;padding-left:1.2em;color:var(--soft)}
+details li a{color:var(--ink)}
+footer{background:var(--bg3);color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <span class="tag">made for you</span>
+    <h1>A mixtape of what I listen to</h1>
+    <p class="lede">Two sides, about an hour of music. Tap a song to read why it's on here and play it in Apple Music. Then tell me if you <b>love it</b> or it's <b>not for you</b>. I'll see your answers.</p>
+  </div>
+</header>
+
+<div class="deck">
+  <div class="wrap">
+    <svg id="tape" viewBox="0 0 520 300" role="img" aria-label="Cassette tape showing the song that's selected">
+      <defs>
+        <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9d6de"/><stop offset="1" stop-color="#e9aebc"/></linearGradient>
+        <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1220"/><stop offset="1" stop-color="#1c060d"/></linearGradient>
+      </defs>
+      <rect x="10" y="10" width="500" height="280" rx="22" fill="url(#shell)"/>
+      <rect x="10" y="10" width="500" height="8" rx="4" fill="#fff" opacity=".5"/>
+      <rect x="40" y="32" width="440" height="150" rx="10" fill="#fffaf2"/>
+      <path d="M40 42a10 10 0 0 1 10-10h420a10 10 0 0 1 10 10v24H40z" fill="#c0123d"/>
+      <text id="sidelabel" x="56" y="58" font-family="Permanent Marker, cursive" font-size="20" fill="#fff">SIDE A</text>
+      <text id="sidename" x="464" y="58" text-anchor="end" font-family="Archivo, sans-serif" font-weight="800" font-size="15" fill="#ffd23f">the loud side</text>
+      <g stroke="#e2d4c4" stroke-width="2"><line x1="56" y1="104" x2="464" y2="104"/><line x1="56" y1="140" x2="464" y2="140"/></g>
+      <text id="np1" x="58" y="98" font-family="Permanent Marker, cursive" fill="#3d0b1a" font-size="22">pick a song below</text>
+      <text id="np2" x="58" y="134" font-family="Permanent Marker, cursive" fill="#7a3346" font-size="18">and the tape starts rolling</text>
+      <rect x="130" y="160" width="260" height="76" rx="38" fill="url(#win)"/>
+      <rect x="200" y="178" width="120" height="40" fill="#5a2a1a" opacity=".85"/>
+      <g class="reel"><circle cx="168" cy="198" r="28" fill="#f4e9ea"/><circle cx="168" cy="198" r="9" fill="#3d0b1a"/><rect x="164" y="174" width="8" height="11" rx="2" fill="#3d0b1a"/><rect x="164" y="211" width="8" height="11" rx="2" fill="#3d0b1a"/><rect x="144" y="194" width="11" height="8" rx="2" fill="#3d0b1a"/><rect x="181" y="194" width="11" height="8" rx="2" fill="#3d0b1a"/></g>
+      <g class="reel"><circle cx="352" cy="198" r="28" fill="#f4e9ea"/><circle cx="352" cy="198" r="9" fill="#3d0b1a"/><rect x="348" y="174" width="8" height="11" rx="2" fill="#3d0b1a"/><rect x="348" y="211" width="8" height="11" rx="2" fill="#3d0b1a"/><rect x="328" y="194" width="11" height="8" rx="2" fill="#3d0b1a"/><rect x="365" y="194" width="11" height="8" rx="2" fill="#3d0b1a"/></g>
+      <path d="M100 290 L132 250 H388 L420 290 Z" fill="#d898a8"/>
+      <g fill="#b06a7c"><circle cx="168" cy="272" r="7"/><circle cx="352" cy="272" r="7"/><circle cx="232" cy="276" r="5"/><circle cx="288" cy="276" r="5"/><circle cx="32" cy="32" r="6"/><circle cx="488" cy="32" r="6"/><circle cx="32" cy="268" r="6"/><circle cx="488" cy="268" r="6"/></g>
+    </svg>
+    <div class="sides" role="group" aria-label="Choose a side">
+      <button id="sa" type="button" aria-pressed="true">Side A</button>
+      <button id="sb" type="button" aria-pressed="false">Side B</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="band side" id="side-a">
+    <div class="wrap">
+      <h2>Side A <span class="marker">the loud side</span></h2>
+      <p class="sub">90s rock, emo, a little industrial, Bad Bunny and Prince. This is what my year actually sounded like.</p>
+      <ol id="la"></ol>
+    </div>
+  </section>
+  <section class="band side alt" id="side-b">
+    <div class="wrap">
+      <h2>Side B <span class="marker">the soft side</span></h2>
+      <p class="sub">Sad girl pop, 90s R&amp;B, late-night jazz and a couple of weird ones.</p>
+      <ol id="lb"></ol>
+    </div>
+  </section>
+
+  <section class="band pink" id="you">
+    <div class="wrap">
+      <h2>Now your turn</h2>
+      <p class="lede">So far you've loved <span id="nlove">none</span> and passed on <span id="nnope">none</span>. Tell me what you're into and I'll make you the next tape.</p>
+      <form id="about">
+        <label for="artists">A few artists or songs you love</label>
+        <textarea id="artists" maxlength="1000" placeholder="Anything goes"></textarea>
+        <label for="anything">Anything else? What surprised you, what you'd skip</label>
+        <textarea id="anything" maxlength="1000"></textarea>
+        <button class="go" type="submit">Send it to me</button>
+        <div id="aboutmsg" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Want more?</h2>
+      <p class="lede">The classics behind each sound on the tape, if one side really hits.</p>
+      <div id="extra" style="margin-top:14px"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="band"><div class="wrap"><p>Your answers only go to me. Every song opens a search in Apple Music, so the right version shows up first.</p></div></footer>
+
+<script>
+{
+const SB_URL="https://anqieqcxptmgjwgvlwvb.supabase.co/rest/v1/reactions";
+const SB_KEY="sb_publishable_pvNaolYFYzRB1afwrooBSA_WOgoy8Gu";
+
+const A=[
+ ["Helena","My Chemical Romance","Where it starts. If this one doesn't get you, nothing on Side A will."],
+ ["Misery Business","Paramore","Peak 2007. Impossible not to sing along."],
+ ["I Write Sins Not Tragedies","Panic! At The Disco","Theatrical, dramatic, a little ridiculous. That's the point."],
+ ["Would?","Alice In Chains","The heaviest thing I'll ask you to sit through. Worth it for the chorus."],
+ ["Interstate Love Song","Stone Temple Pilots","A windows-down driving song."],
+ ["Hurt","Nine Inch Nails","Quiet until it isn't. Turn it up."],
+ ["Change (In the House of Flies)","Deftones","Moody and slow-burning."],
+ ["Chop Suey!","System Of A Down","Chaos, but in the best way."],
+ ["Everlong","Foo Fighters","Probably the most perfect rock song ever made."],
+ ["DtMF","Bad Bunny","A plot twist: yes, I listen to a lot of Bad Bunny."],
+ ["NUEVAYoL","Bad Bunny","The one that always gets me moving."],
+ ["Purple Rain","Prince","Close Side A with something huge."]
+];
+const B=[
+ ["Vodka Cranberry","Conan Gray","My little Conan Gray soft spot."],
+ ["What If I Miss You for the Rest of My Life?","Janine Berdin","Fair warning: this one hurts."],
+ ["back to friends","sombr","On repeat way more than I'd like to admit."],
+ ["In My Room","Julia Wolf","For when you want to stay in."],
+ ["Weak","SWV","90s R&B at its best."],
+ ["Give Me One Reason","Tracy Chapman","Bluesy and easy. A good song to slow down to."],
+ ["You Oughta Know","Alanis Morissette","The angriest breakup song of the 90s."],
+ ["Never Tear Us Apart","INXS","Big, dramatic, beautiful."],
+ ["How Soon Is Now?","The Smiths","That guitar sound alone."],
+ ["Blue in Green","Miles Davis","Late-night jazz. This is what's on in the background."],
+ ["Static","Timecop1983 & The Midnight","Synthwave for a night drive."],
+ ["Your New Morning Alarm","Marc Rebillet","Ending on a laugh. Trust me."]
+];
+const EXTRA=[
+ ["90s grunge, alt & industrial",[["Smells Like Teen Spirit","Nirvana"],["Black Hole Sun","Soundgarden"],["1979","The Smashing Pumpkins"],["Head Like a Hole","Nine Inch Nails"],["Black","Pearl Jam"],["Drive","Incubus"]]],
+ ["Emo & pop-punk",[["I'm Not Okay (I Promise)","My Chemical Romance"],["Decode","Paramore"],["Sugar, We're Goin Down","Fall Out Boy"],["The Middle","Jimmy Eat World"],["Ocean Avenue","Yellowcard"]]],
+ ["90s pop & R&B",[["No Scrubs","TLC"],["Waterfalls","TLC"],["Are You That Somebody?","Aaliyah"],["The Boy Is Mine","Brandy & Monica"],["Ex-Factor","Lauryn Hill"],["Say My Name","Destiny's Child"],["Un-Break My Heart","Toni Braxton"],["Torn","Natalie Imbruglia"]]],
+ ["Sad girl pop",[["Heather","Conan Gray"],["Maniac","Conan Gray"],["drivers license","Olivia Rodrigo"],["Motion Sickness","Phoebe Bridgers"],["Video Games","Lana Del Rey"],["Liability","Lorde"]]],
+ ["Bad Bunny & Latin",[["LA MuDANZA","Bad Bunny"],["Tití Me Preguntó","Bad Bunny"],["Callaita","Bad Bunny"]]],
+ ["Jazz",[["So What","Miles Davis"],["Take Five","The Dave Brubeck Quartet"],["Waltz for Debby","Bill Evans"],["My Funny Valentine","Chet Baker"]]]
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const am=(s,a)=>"https://music.apple.com/us/search?term="+encodeURIComponent(s+" "+a.split(" & ")[0]);
+const id=(s,a)=>s+" — "+a;
+
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let sid=store.get("mt-sid",null);
+if(!sid){sid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("mt-sid",sid)}
+const votes=store.get("mt-votes",{});
+const notes=store.get("mt-notes",{});
+
+async function send(row){
+  const r=await fetch(SB_URL,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({session_id:sid,...row})});
+  if(!r.ok)throw new Error(r.status);
+}
+
+const track=(t,i,side)=>{const [s,a,n]=t,k=id(s,a),v=votes[k];
+ return `<li class="t" data-k="${esc(k)}" data-side="${side}"><button type="button" aria-expanded="false"><span><b>${esc(s)}</b><small>${esc(a)}</small></span><span class="mark ${v||""}">${v==="love"?"Love it":v==="nope"?"Not for me":""}</span></button>
+ <div class="more"><p class="note">${esc(n)}</p><div class="acts"><a class="play" href="${am(s,a)}" target="_blank" rel="noopener">Play in Apple Music</a><button type="button" class="v lv" data-v="love" aria-pressed="${v==="love"}">Love it</button><button type="button" class="v np" data-v="nope" aria-pressed="${v==="nope"}">Not for me</button></div>
+ <div class="why"><input type="text" maxlength="300" aria-label="Why? (optional)" placeholder="Why? (optional)" value="${esc(notes[k]||"")}"><button type="button" class="sendnote">Send</button></div><div class="saved" aria-live="polite"></div></div></li>`};
+
+const la=document.getElementById("la"),lb=document.getElementById("lb");
+la.innerHTML=A.map((t,i)=>track(t,i,"A")).join("");
+lb.innerHTML=B.map((t,i)=>track(t,i,"B")).join("");
+document.getElementById("extra").innerHTML=EXTRA.map(([g,l])=>`<details><summary>${esc(g)}</summary><ul>${l.map(([s,a])=>`<li><a href="${am(s,a)}" target="_blank" rel="noopener">${esc(s)}</a> · ${esc(a)}</li>`).join("")}</ul></details>`).join("");
+
+const tape=document.getElementById("tape");
+const fit=(el,text,max)=>{el.textContent=text.length>max?text.slice(0,max-1)+"…":text};
+function setSide(s){
+  document.getElementById("sa").setAttribute("aria-pressed",s==="A");
+  document.getElementById("sb").setAttribute("aria-pressed",s==="B");
+  document.getElementById("sidelabel").textContent="SIDE "+s;
+  document.getElementById("sidename").textContent=s==="A"?"the loud side":"the soft side";
+}
+document.getElementById("sa").onclick=()=>{setSide("A");document.getElementById("side-a").scrollIntoView()};
+document.getElementById("sb").onclick=()=>{setSide("B");document.getElementById("side-b").scrollIntoView()};
+
+const tally=()=>{const vs=Object.values(votes);const l=vs.filter(x=>x==="love").length,n=vs.filter(x=>x==="nope").length;
+ document.getElementById("nlove").textContent=l?l+(l===1?" song":" songs"):"none";
+ document.getElementById("nnope").textContent=n?n+(n===1?" song":" songs"):"none"};
+tally();
+
+document.querySelector("main").addEventListener("click",async e=>{
+  const li=e.target.closest(".t");if(!li)return;
+  const k=li.dataset.k,[s,a]=k.split(" — ");
+  if(e.target.closest(".t>button")){
+    const open=!li.classList.contains("open");
+    document.querySelectorAll(".t.open").forEach(x=>{x.classList.remove("open");x.firstElementChild.setAttribute("aria-expanded","false")});
+    if(open){li.classList.add("open");li.firstElementChild.setAttribute("aria-expanded","true");
+      fit(document.getElementById("np1"),s,30);fit(document.getElementById("np2"),a,36);setSide(li.dataset.side);tape.classList.add("playing")}
+    else tape.classList.remove("playing");
+    return;
+  }
+  const msg=li.querySelector(".saved");
+  const vb=e.target.closest(".v");
+  if(vb){
+    const want=vb.dataset.v,prev=votes[k],next=prev===want?null:want;
+    if(next)votes[k]=next;else delete votes[k];
+    store.set("mt-votes",votes);
+    li.querySelectorAll(".v").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===next));
+    const m=li.querySelector(".mark");m.className="mark "+(next||"");m.textContent=next==="love"?"Love it":next==="nope"?"Not for me":"";
+    tally();
+    msg.textContent="Saving…";
+    try{await send({kind:"track",track:k,verdict:next||"clear"});msg.textContent=next?"Got it, I'll see this.":"Cleared."}
+    catch(err){msg.textContent="Couldn't save that. Check your connection and tap again."}
+    return;
+  }
+  if(e.target.closest(".sendnote")){
+    const inp=li.querySelector(".why input"),t=inp.value.trim();
+    if(!t){msg.textContent="Type a quick note first.";return}
+    notes[k]=t;store.set("mt-notes",notes);
+    msg.textContent="Sending…";
+    try{await send({kind:"track",track:k,verdict:votes[k]||null,note:t});msg.textContent="Sent. Thanks!"}
+    catch(err){msg.textContent="Couldn't send that. Check your connection and try again."}
+  }
+});
+
+document.getElementById("about").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const ar=document.getElementById("artists").value.trim(),an=document.getElementById("anything").value.trim(),m=document.getElementById("aboutmsg");
+  if(!ar&&!an){m.textContent="Write something in either box first.";return}
+  m.textContent="Sending…";
+  try{await send({kind:"about",note:("Into: "+ar+"\nOther: "+an).slice(0,1000)});m.textContent="Sent! Next tape is on me.";e.target.reset()}
+  catch(err){m.textContent="Couldn't send that. Check your connection and try again."}
+});
+}
+</script>
+</body>
+</html>
